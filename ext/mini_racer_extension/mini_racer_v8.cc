@@ -430,7 +430,8 @@ void v8_gc_callback(v8::Isolate*, v8::GCType, v8::GCCallbackFlags, void *data)
     State& st = *static_cast<State*>(data);
     v8::HeapStatistics s;
     st.isolate->GetHeapStatistics(&s);
-    int64_t used_heap_size = static_cast<int64_t>(s.used_heap_size());
+    // ArrayBuffer backing stores live outside the V8 heap, count them too
+    int64_t used_heap_size = static_cast<int64_t>(s.used_heap_size() + s.external_memory());
     if (used_heap_size > st.max_memory) {
         st.err_reason = MEMORY_ERROR;
         st.terminate_requested.fetch_or(NON_WATCHDOG_TERMINATION);

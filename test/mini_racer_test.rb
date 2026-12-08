@@ -679,6 +679,19 @@ class MiniRacerTest < Minitest::Test
     end
   end
 
+  def test_max_memory_counts_array_buffers
+    if RUBY_ENGINE == "truffleruby"
+      skip "TruffleRuby does not yet implement max_memory"
+    end
+    context = MiniRacer::Context.new(max_memory: 100_000_000)
+
+    assert_raises(MiniRacer::V8OutOfMemoryError) do
+      context.eval(
+        "const bufs = []; while (true) bufs.push(new Float64Array(1_000_000));"
+      )
+    end
+  end
+
   def test_max_memory_for_call
     if RUBY_ENGINE == "truffleruby"
       skip "TruffleRuby does not yet implement max_memory"
